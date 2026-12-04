@@ -30,7 +30,8 @@ A API permite cadastrar, consultar, atualizar e remover livros. Ela utiliza Post
 - CRUD completo de livros.\n- Paginação com metadados (página, tamanho, total de registros e páginas).\n- Filtros combináveis por título, autor, ISBN e disponibilidade.\n- Ordenação ascendente ou descendente por campos permitidos.
 - Validação de título e autor obrigatórios.
 - Limites de tamanho para título, autor e ISBN.
-- Prevenção de cadastro de ISBN duplicado.
+- Prevenção de cadastro de ISBN duplicado, inclusive quando duas requisições concorrentes tentam registrar o mesmo ISBN.
+- Tratamento de violações de integridade do banco com resposta HTTP 409.
 - Respostas HTTP adequadas para recursos inexistentes e conflitos.
 - Documentação interativa dos endpoints.
 - Testes automatizados executados pelo GitHub Actions a cada push na branch principal e em pull requests direcionados a ela.
@@ -214,15 +215,14 @@ Execute a suíte de testes com:
 mvn clean verify
 ```
 
-Os testes utilizam H2 em memória, evitando a necessidade de um PostgreSQL separado para essa etapa. A suíte cobre o CRUD, validações, erros padronizados, paginação, filtros combinados, ordenação e parâmetros inválidos. No ambiente principal, o Flyway executa migrations versionadas em `src/main/resources/db/migration`; o Hibernate usa `ddl-auto: validate` para conferir o esquema sem alterá-lo automaticamente.
+Os testes utilizam H2 em memória, evitando a necessidade de um PostgreSQL separado para essa etapa. A suíte cobre o CRUD, validações, erros padronizados, conflitos de integridade do banco, paginação, filtros combinados, ordenação e parâmetros inválidos. No ambiente principal, o Flyway executa migrations versionadas em `src/main/resources/db/migration`; o Hibernate usa `ddl-auto: validate` para conferir o esquema sem alterá-lo automaticamente.
 
 O workflow do GitHub Actions executa a verificação automaticamente. Consulte a aba [Actions](https://github.com/faelsilvam/portfolio-java-api/actions) para acompanhar os resultados.
 
 ## Próximas melhorias
 
 - Autenticação e autorização com Spring Security.
-- Tratamento de concorrência em operações com ISBN único.
-- Autenticação e autorização com Spring Security.
+- Observabilidade com logs estruturados e métricas.
 
 ## Sobre
 
