@@ -1,53 +1,137 @@
 # Portfolio Java API
 
-REST API de gerenciamento de livros, desenvolvida como projeto de portfólio para demonstrar fundamentos de backend com Java e Spring Boot.
+[![Java CI](https://github.com/faelsilvam/portfolio-java-api/actions/workflows/ci.yml/badge.svg)](https://github.com/faelsilvam/portfolio-java-api/actions/workflows/ci.yml)
+
+API REST para gerenciamento de livros, desenvolvida com Java 21 e Spring Boot. O projeto demonstra a construção de uma aplicação backend organizada em camadas, integração com banco de dados relacional, validação de dados, documentação OpenAPI e testes automatizados.
+
+## Visão geral
+
+A API permite cadastrar, consultar, atualizar e remover livros. Ela utiliza PostgreSQL como banco de dados principal e H2 em memória durante os testes automatizados.
 
 ## Tecnologias
-- Java 21
-- Spring Boot 3
-- Spring Web e Spring Data JPA
-- PostgreSQL
-- Bean Validation
-- OpenAPI / Swagger UI
-- JUnit 5, Spring Boot Test e H2
-- Docker Compose
+
+| Tecnologia | Utilização |
+|---|---|
+| Java 21 | Linguagem |
+| Spring Boot 3.4.4 | Framework da aplicação |
+| Spring Web | Criação dos endpoints REST |
+| Spring Data JPA | Persistência e acesso a dados |
+| PostgreSQL 16 | Banco de dados |
+| Bean Validation | Validação dos dados de entrada |
+| springdoc-openapi / Swagger UI | Documentação interativa |
+| JUnit 5 e Spring Boot Test | Testes automatizados |
+| H2 | Banco em memória para testes |
+| Maven | Gerenciamento de dependências e build |
+| Docker e Docker Compose | Ambiente de execução |
 
 ## Funcionalidades
-- Criar, listar, consultar, atualizar e excluir livros.
-- Validação de campos obrigatórios e tamanho máximo.
-- Tratamento de ISBN duplicado (HTTP 409).
-- Resposta HTTP 404 quando o livro não existe.
-- Documentação interativa via Swagger UI.
-- Testes de integração do controller com banco H2 em memória.
 
-## Executar localmente
+- CRUD completo de livros.
+- Validação de título e autor obrigatórios.
+- Limites de tamanho para título, autor e ISBN.
+- Prevenção de cadastro de ISBN duplicado.
+- Respostas HTTP adequadas para recursos inexistentes e conflitos.
+- Documentação interativa dos endpoints.
+- Testes automatizados executados pelo GitHub Actions a cada push na branch principal e em pull requests direcionados a ela.
+
+## Estrutura do projeto
+
+```text
+src/
+├── main/
+│   ├── java/com/rafael/portfolio/
+│   │   ├── PortfolioApiApplication.java
+│   │   └── book/
+│   │       ├── Book.java
+│   │       ├── BookController.java
+│   │       ├── BookRepository.java
+│   │       ├── BookRequest.java
+│   │       ├── BookResponse.java
+│   │       └── BookService.java
+│   └── resources/
+│       └── application.yml
+└── test/
+    ├── java/com/rafael/portfolio/book/
+    │   └── BookControllerTest.java
+    └── resources/
+        └── application-test.yml
+```
+
+## Como executar
+
+### Opção 1 — Docker Compose (API + PostgreSQL)
+
+Requisitos: Docker com Docker Compose.
+
+Na raiz do repositório, execute:
+
+```bash
+docker compose up --build
+```
+
+O comando inicia o PostgreSQL e a API. O serviço da aplicação aguarda o banco ficar saudável antes de iniciar.
+
+Para encerrar:
+
+```bash
+docker compose down
+```
+
+Para encerrar e também apagar os dados persistidos no volume do banco:
+
+```bash
+docker compose down -v
+```
+
+### Opção 2 — Executar com Maven
 
 Requisitos: Java 21, Maven e Docker.
 
-1. Suba o PostgreSQL:
+1. Inicie somente o PostgreSQL:
+
    ```bash
    docker compose up -d db
    ```
+
 2. Execute a aplicação:
+
    ```bash
    mvn spring-boot:run
    ```
-3. Acesse:
-   - API: http://localhost:8080/api/v1/books
-   - Swagger: http://localhost:8080/docs
 
-## Executar testes
-```bash
-mvn test
-```
+A aplicação utiliza, por padrão, as configurações locais do PostgreSQL definidas em `application.yml`. É possível sobrescrevê-las com as variáveis `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` e `PORT`.
 
-## Exemplos
+## Documentação da API
 
-Criar livro:
+Com a aplicação em execução:
+
+- Swagger UI: [http://localhost:8080/docs](http://localhost:8080/docs)
+- Especificação OpenAPI JSON: [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs)
+
+## Endpoints
+
+Todos os endpoints de livros utilizam o prefixo `/api/v1/books`.
+
+| Método | Rota | Descrição | Resposta de sucesso |
+|---|---|---|---|
+| GET | `/api/v1/books` | Lista todos os livros | 200 OK |
+| GET | `/api/v1/books/{id}` | Busca um livro por ID | 200 OK |
+| POST | `/api/v1/books` | Cadastra um livro | 201 Created |
+| PUT | `/api/v1/books/{id}` | Atualiza um livro | 200 OK |
+| DELETE | `/api/v1/books/{id}` | Exclui um livro | 204 No Content |
+
+### Exemplo: cadastrar um livro
+
+Requisição:
+
 ```http
 POST /api/v1/books
 Content-Type: application/json
+```
 
+Corpo JSON:
+
+```json
 {
   "title": "Clean Code",
   "author": "Robert C. Martin",
@@ -56,21 +140,74 @@ Content-Type: application/json
 }
 ```
 
-Rotas:
-| Método | Rota | Descrição |
-|---|---|---|
-| GET | `/api/v1/books` | Lista livros |
-| GET | `/api/v1/books/{id}` | Consulta livro |
-| POST | `/api/v1/books` | Cadastra livro |
-| PUT | `/api/v1/books/{id}` | Atualiza livro |
-| DELETE | `/api/v1/books/{id}` | Remove livro |
+Exemplo com cURL:
 
-## Próximas evoluções
+```bash
+curl -X POST http://localhost:8080/api/v1/books \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Clean Code",
+    "author": "Robert C. Martin",
+    "isbn": "9780132350884",
+    "available": true
+  }'
+```
+
+### Exemplo: listar livros
+
+```bash
+curl http://localhost:8080/api/v1/books
+```
+
+### Exemplo de resposta
+
+```json
+{
+  "id": 1,
+  "title": "Clean Code",
+  "author": "Robert C. Martin",
+  "isbn": "9780132350884",
+  "available": true,
+  "createdAt": "2026-12-04T12:00:00Z"
+}
+```
+
+O valor de `createdAt` é gerado pela aplicação; o horário acima é apenas ilustrativo.
+
+## Tratamento de erros
+
+| Status HTTP | Situação |
+|---|---|
+| 400 Bad Request | Dados de entrada inválidos |
+| 404 Not Found | Livro não encontrado |
+| 409 Conflict | ISBN já cadastrado |
+
+## Testes
+
+Execute a suíte de testes com:
+
+```bash
+mvn clean verify
+```
+
+Os testes utilizam H2 em memória, evitando a necessidade de um PostgreSQL separado para essa etapa.
+
+O workflow do GitHub Actions executa a verificação automaticamente. Consulte a aba [Actions](https://github.com/faelsilvam/portfolio-java-api/actions) para acompanhar os resultados.
+
+## Próximas melhorias
+
 - Paginação, filtros e ordenação.
-- Flyway para versionamento de migrations.
+- Migrations de banco de dados com Flyway.
+- Tratamento padronizado de erros com `@ControllerAdvice`.
+- Testes adicionais para regras de negócio e persistência.
 - Autenticação e autorização com Spring Security.
-- Testes de repositório e regras de negócio.
-- Pipeline CI com GitHub Actions.
 
-## Nota
-Projeto de estudo/portfólio. Não contém autenticação nem deve ser usado com dados sensíveis em produção.
+## Sobre
+
+Projeto de portfólio desenvolvido para praticar conceitos de desenvolvimento backend com Java, Spring Boot, APIs REST, persistência relacional, documentação e testes automatizados.
+
+**Autor:** [Rafael Silva](https://github.com/faelsilvam)
+
+---
+
+Este projeto tem finalidade educacional e de portfólio. Não foi projetado para uso em produção com dados sensíveis.
