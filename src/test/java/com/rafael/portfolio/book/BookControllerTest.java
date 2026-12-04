@@ -102,4 +102,70 @@ class BookControllerTest {
             .andExpect(jsonPath("$.title").value("Updated Book"))
             .andExpect(jsonPath("$.available").value(false));
     }
+    @Test
+    void returnsPaginatedBooksInRequestedSortOrder() throws Exception {
+        createBook("Zebra Java", "Author Z", "9780000000101");
+        createBook("Alpha Java", "Author A", "9780000000102");
+        createBook("Middle Java", "Author M", "9780000000103");
+
+        mvc.perform(get("/api/v1/books")
+                .param("page", "0").param("size", "2")
+                .param("sortBy", "title").param("direction", "asc"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.content.length()").value(2))
+            .andExpect(jsonPath("$.content[0].title").value("Alpha Java"))
+            .andExpect(jsonPath("$.content[1].title").value("Middle Java"))
+            .andExpect(jsonPath("$.page").value(0))
+            .andExpect(jsonPath("$.size").value(2))
+            .andExpect(jsonPath("$.totalElements").value(3))
+            .andExpect(jsonPath("$.totalPages").value(2))
+            .andExpect(jsonPath("$.first").value(true))
+            .andExpect(jsonPath("$.last").value(false));
+
+        mvc.perform(get("/api/v1/books")
+                .param("page", "1").param("size", "2")
+                .param("sortBy", "title").param("direction", "asc"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.content.length()").value(1))
+            .andExpect(jsonPath("$.content[0].title").value("Zebra Java"))
+            .andExpect(jsonPath("$.first").value(false))
+            .andExpect(jsonPath("$.last").value(true));
+    }
+
+    @Test
+    void filtersBooksByTitleAuthorIsbnAndAvailability() throws Exception {
+        createBook("Spring Boot Guide", "Rafael Silva", "9780000000201");
+        createBook("Java Fundamentals", "Other Author", "9780000000202");
+
+        mvc.perform(get("/api/v1/books")
+                .param("title", "spring").param("author", "rafael")
+                .param("isbn", "0201").param("available", "true"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.totalElements").value(1))
+            .andExpect(jsonPath("$.content[0].title").value("Spring Boot Guide"));
+    }
+
+    @Test
+    void rejectsInvalidPaginationAndSortParameters() throws Exception {
+        mvc.perform(get("/api/v1/books").param("page", "-1"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.status").value(400));
+        mvc.perform(get("/api/v1/books").param("size", "101"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.status").value(400));
+        mvc.perform(get("/api/v1/books").param("sortBy", "password"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.status").value(400));
+        mvc.perform(get("/api/v1/books").param("direction", "sideways"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.status").value(400));
+    }
+
+    private void createBook(String title, String author, String isbn) throws Exception {
+        String body = mapper.writeValueAsString(new BookRequest(title, author, isbn, true));
+        mvc.perform(post("/api/v1/books")
+                .contentType(MediaType.APPLICATION_JSON).content(body))
+            .andExpect(status().isCreated());
+    }
+
 }
