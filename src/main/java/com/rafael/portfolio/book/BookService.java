@@ -31,7 +31,12 @@ public class BookService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "ISBN already registered");
         }
 
-        Book book = new Book(request.title().trim(), request.author().trim(), isbn);
+        Book book = new Book(
+                request.title().trim(),
+                request.author().trim(),
+                isbn,
+                request.available()
+        );
         return BookResponse.from(repository.save(book));
     }
 
