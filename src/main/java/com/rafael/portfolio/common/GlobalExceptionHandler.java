@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -52,6 +53,33 @@ public class GlobalExceptionHandler {
         HttpStatusCode status = exception.getStatusCode();
         String message = exception.getReason() == null ? "Request failed" : exception.getReason();
         return buildResponse(status, status.toString(), message, request, Map.of());
+    }
+
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiError> handleDataIntegrityViolation(
+            DataIntegrityViolationException exception, HttpServletRequest request) {
+        if (isIsbnUniqueConstraintViolation(exception)) {
+            return buildResponse(HttpStatus.CONFLICT, "Conflict",
+                    "ISBN already registered", request, Map.of());
+        }
+
+        log.error("Database integrity violation while processing {}", request.getRequestURI(), exception);
+        return buildResponse(HttpStatus.CONFLICT, "Conflict",
+                "The request conflicts with existing data.", request, Map.of());
+    }
+
+    private boolean isIsbnUniqueConstraintViolation(Throwable exception) {
+        Throwable current = exception;
+        while (current != null) {
+            String message = current.getMessage();
+            if (message != null && message.toLowerCase(java.util.Locale.ROOT)
+                    .contains("uk_books_isbn")) {
+                return true;
+            }
+            current = current.getCause();
+        }
+        return false;
     }
 
     @ExceptionHandler(Exception.class)
