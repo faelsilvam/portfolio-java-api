@@ -16,5 +16,22 @@ services:
       timeout: 5s
       retries: 10
 
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: portfolio-java-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/portfolio_api
+      DATABASE_USERNAME: postgres
+      DATABASE_PASSWORD: postgres
+      PORT: 8080
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
 volumes:
   portfolio_api_data:
