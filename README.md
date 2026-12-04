@@ -17,6 +17,7 @@ A API permite cadastrar, consultar, atualizar e remover livros. Ela utiliza Post
 | Spring Web | Criação dos endpoints REST |
 | Spring Data JPA | Persistência e acesso a dados |
 | PostgreSQL 16 | Banco de dados |
+| Flyway | Versionamento e execução de migrations do banco |
 | Bean Validation | Validação dos dados de entrada |
 | springdoc-openapi / Swagger UI | Documentação interativa |
 | JUnit 5 e Spring Boot Test | Testes automatizados |
@@ -172,7 +173,7 @@ curl http://localhost:8080/api/v1/books
 }
 ```
 
-O valor de `createdAt` é gerado pela aplicação; o horário acima é apenas ilustrativo.
+O valor de `createdAt` é gerado automaticamente; o horário acima é apenas ilustrativo.
 
 ## Tratamento de erros
 
@@ -190,7 +191,7 @@ Execute a suíte de testes com:
 mvn clean verify
 ```
 
-Os testes utilizam H2 em memória, evitando a necessidade de um PostgreSQL separado para essa etapa.
+Os testes utilizam H2 em memória, evitando a necessidade de um PostgreSQL separado para essa etapa. No ambiente principal, o Flyway executa migrations versionadas em `src/main/resources/db/migration`; o Hibernate usa `ddl-auto: validate` para conferir o esquema sem alterá-lo automaticamente.
 
 O workflow do GitHub Actions executa a verificação automaticamente. Consulte a aba [Actions](https://github.com/faelsilvam/portfolio-java-api/actions) para acompanhar os resultados.
 
