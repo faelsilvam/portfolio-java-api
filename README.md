@@ -27,7 +27,7 @@ A API permite cadastrar, consultar, atualizar e remover livros. Ela utiliza Post
 
 ## Funcionalidades
 
-- CRUD completo de livros.
+- CRUD completo de livros.\n- Paginação com metadados (página, tamanho, total de registros e páginas).\n- Filtros combináveis por título, autor, ISBN e disponibilidade.\n- Ordenação ascendente ou descendente por campos permitidos.
 - Validação de título e autor obrigatórios.
 - Limites de tamanho para título, autor e ISBN.
 - Prevenção de cadastro de ISBN duplicado.
@@ -115,11 +115,34 @@ Todos os endpoints de livros utilizam o prefixo `/api/v1/books`.
 
 | Método | Rota | Descrição | Resposta de sucesso |
 |---|---|---|---|
-| GET | `/api/v1/books` | Lista todos os livros | 200 OK |
+| GET | `/api/v1/books` | Lista livros com paginação, filtros e ordenação | 200 OK |
 | GET | `/api/v1/books/{id}` | Busca um livro por ID | 200 OK |
 | POST | `/api/v1/books` | Cadastra um livro | 201 Created |
 | PUT | `/api/v1/books/{id}` | Atualiza um livro | 200 OK |
 | DELETE | `/api/v1/books/{id}` | Exclui um livro | 204 No Content |
+
+### Listagem, paginação, filtros e ordenação
+
+A listagem aceita os seguintes parâmetros:
+
+| Parâmetro | Padrão | Descrição |
+|---|---|---|
+| `page` | `0` | Índice da página, começando em zero |
+| `size` | `10` | Registros por página (máximo 100) |
+| `sortBy` | `createdAt` | Campo: `title`, `author`, `createdAt` ou `available` |
+| `direction` | `desc` | Direção: `asc` ou `desc` |
+| `title` | — | Busca parcial, sem diferenciar maiúsculas/minúsculas |
+| `author` | — | Busca parcial, sem diferenciar maiúsculas/minúsculas |
+| `isbn` | — | Busca parcial por ISBN |
+| `available` | — | Filtra por `true` ou `false` |
+
+Exemplo: buscar livros cujo título contenha "java", disponíveis, ordenados pelo título:
+
+```bash
+curl "http://localhost:8080/api/v1/books?title=java&available=true&page=0&size=5&sortBy=title&direction=asc"
+```
+
+A resposta inclui `content`, `page`, `size`, `totalElements`, `totalPages`, `first` e `last`. O tamanho máximo da página é 100; campos de ordenação não permitidos e parâmetros inválidos retornam HTTP 400.
 
 ### Exemplo: cadastrar um livro
 
