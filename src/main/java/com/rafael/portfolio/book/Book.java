@@ -27,10 +27,11 @@ public class Book {
 
     protected Book() {}
 
-    public Book(String title, String author, String isbn) {
+    public Book(String title, String author, String isbn, Boolean available) {
         this.title = title;
         this.author = author;
         this.isbn = isbn;
+        this.available = available == null || available;
     }
 
     public Long getId() { return id; }
