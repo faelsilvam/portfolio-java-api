@@ -1,43 +1,76 @@
 # Portfolio Java API
 
-API REST desenvolvida com Java e Spring Boot para gerenciamento de livros, com foco em boas práticas de desenvolvimento backend.
+REST API de gerenciamento de livros, desenvolvida como projeto de portfólio para demonstrar fundamentos de backend com Java e Spring Boot.
 
 ## Tecnologias
-
 - Java 21
-- Spring Boot
-- Spring Web
-- Spring Data JPA
+- Spring Boot 3
+- Spring Web e Spring Data JPA
 - PostgreSQL
 - Bean Validation
-- OpenAPI / Swagger
-- JUnit 5
-- H2 para testes
-- Docker e Docker Compose
+- OpenAPI / Swagger UI
+- JUnit 5, Spring Boot Test e H2
+- Docker Compose
 
-## Funcionalidades previstas
+## Funcionalidades
+- Criar, listar, consultar, atualizar e excluir livros.
+- Validação de campos obrigatórios e tamanho máximo.
+- Tratamento de ISBN duplicado (HTTP 409).
+- Resposta HTTP 404 quando o livro não existe.
+- Documentação interativa via Swagger UI.
+- Testes de integração do controller com banco H2 em memória.
 
-- Cadastro, consulta, atualização e exclusão de livros
-- Validação dos dados recebidos
-- Tratamento de recursos não encontrados
-- Prevenção de ISBN duplicado
-- Documentação dos endpoints
-- Testes automatizados
+## Executar localmente
 
-## Endpoints
+Requisitos: Java 21, Maven e Docker.
 
-Base: `/api/v1/books`
+1. Suba o PostgreSQL:
+   ```bash
+   docker compose up -d db
+   ```
+2. Execute a aplicação:
+   ```bash
+   mvn spring-boot:run
+   ```
+3. Acesse:
+   - API: http://localhost:8080/api/v1/books
+   - Swagger: http://localhost:8080/docs
 
-| Método | Endpoint | Objetivo |
+## Executar testes
+```bash
+mvn test
+```
+
+## Exemplos
+
+Criar livro:
+```http
+POST /api/v1/books
+Content-Type: application/json
+
+{
+  "title": "Clean Code",
+  "author": "Robert C. Martin",
+  "isbn": "9780132350884",
+  "available": true
+}
+```
+
+Rotas:
+| Método | Rota | Descrição |
 |---|---|---|
-| GET | `/api/v1/books` | Listar livros |
-| GET | `/api/v1/books/{id}` | Consultar livro |
-| POST | `/api/v1/books` | Cadastrar livro |
-| PUT | `/api/v1/books/{id}` | Atualizar livro |
-| DELETE | `/api/v1/books/{id}` | Excluir livro |
+| GET | `/api/v1/books` | Lista livros |
+| GET | `/api/v1/books/{id}` | Consulta livro |
+| POST | `/api/v1/books` | Cadastra livro |
+| PUT | `/api/v1/books/{id}` | Atualiza livro |
+| DELETE | `/api/v1/books/{id}` | Remove livro |
 
-## Como executar
+## Próximas evoluções
+- Paginação, filtros e ordenação.
+- Flyway para versionamento de migrations.
+- Autenticação e autorização com Spring Security.
+- Testes de repositório e regras de negócio.
+- Pipeline CI com GitHub Actions.
 
-Consulte as instruções de configuração e execução nos arquivos do projeto. A aplicação utiliza PostgreSQL; o ambiente de desenvolvimento pode ser iniciado com Docker Compose.
-
-> Projeto de portfólio em desenvolvimento. A execução e os testes devem ser verificados localmente antes de considerar a API pronta para uso.
+## Nota
+Projeto de estudo/portfólio. Não contém autenticação nem deve ser usado com dados sensíveis em produção.
