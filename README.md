@@ -214,16 +214,14 @@ Execute a suíte de testes com:
 mvn clean verify
 ```
 
-Os testes utilizam H2 em memória, evitando a necessidade de um PostgreSQL separado para essa etapa. No ambiente principal, o Flyway executa migrations versionadas em `src/main/resources/db/migration`; o Hibernate usa `ddl-auto: validate` para conferir o esquema sem alterá-lo automaticamente.
+Os testes utilizam H2 em memória, evitando a necessidade de um PostgreSQL separado para essa etapa. A suíte cobre o CRUD, validações, erros padronizados, paginação, filtros combinados, ordenação e parâmetros inválidos. No ambiente principal, o Flyway executa migrations versionadas em `src/main/resources/db/migration`; o Hibernate usa `ddl-auto: validate` para conferir o esquema sem alterá-lo automaticamente.
 
 O workflow do GitHub Actions executa a verificação automaticamente. Consulte a aba [Actions](https://github.com/faelsilvam/portfolio-java-api/actions) para acompanhar os resultados.
 
 ## Próximas melhorias
 
-- Paginação, filtros e ordenação.
-- Migrations de banco de dados com Flyway.
-- Tratamento padronizado de erros com `@ControllerAdvice`.
-- Testes adicionais para regras de negócio e persistência.
+- Autenticação e autorização com Spring Security.
+- Tratamento de concorrência em operações com ISBN único.
 - Autenticação e autorização com Spring Security.
 
 ## Sobre
