@@ -36,21 +36,28 @@ class BookControllerTest {
     }
 
     @Test
-    void rejectsBlankTitle() throws Exception {
+    void returnsStructuredValidationErrors() throws Exception {
         String body = mapper.writeValueAsString(new BookRequest(" ", "Author", null, true));
         mvc.perform(post("/api/v1/books")
                 .contentType(MediaType.APPLICATION_JSON).content(body))
-            .andExpect(status().isBadRequest());
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.status").value(400))
+            .andExpect(jsonPath("$.error").value("Validation failed"))
+            .andExpect(jsonPath("$.path").value("/api/v1/books"))
+            .andExpect(jsonPath("$.validationErrors.title").exists());
     }
 
     @Test
-    void returnsNotFoundForUnknownBook() throws Exception {
+    void returnsStructuredNotFoundError() throws Exception {
         mvc.perform(get("/api/v1/books/999999"))
-            .andExpect(status().isNotFound());
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.status").value(404))
+            .andExpect(jsonPath("$.message").value("Book not found"))
+            .andExpect(jsonPath("$.path").value("/api/v1/books/999999"));
     }
 
     @Test
-    void rejectsDuplicateIsbn() throws Exception {
+    void returnsStructuredDuplicateIsbnError() throws Exception {
         BookRequest request = new BookRequest("First Book", "Author", "9780000000001", true);
         String body = mapper.writeValueAsString(request);
 
@@ -60,7 +67,18 @@ class BookControllerTest {
 
         mvc.perform(post("/api/v1/books")
                 .contentType(MediaType.APPLICATION_JSON).content(body))
-            .andExpect(status().isConflict());
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.status").value(409))
+            .andExpect(jsonPath("$.message").value("ISBN already registered"));
+    }
+
+    @Test
+    void returnsStructuredErrorForMalformedJson() throws Exception {
+        mvc.perform(post("/api/v1/books")
+                .contentType(MediaType.APPLICATION_JSON).content("{invalid-json"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.status").value(400))
+            .andExpect(jsonPath("$.error").value("Malformed request"));
     }
 
     @Test
