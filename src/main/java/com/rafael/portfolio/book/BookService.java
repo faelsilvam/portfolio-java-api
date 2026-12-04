@@ -10,7 +10,10 @@ import java.util.List;
 @Transactional
 public class BookService {
     private final BookRepository repository;
-    public BookService(BookRepository repository) { this.repository = repository; }
+
+    public BookService(BookRepository repository) {
+        this.repository = repository;
+    }
 
     @Transactional(readOnly = true)
     public List<BookResponse> findAll() {
@@ -18,30 +21,42 @@ public class BookService {
     }
 
     @Transactional(readOnly = true)
-    public BookResponse findById(Long id) { return BookResponse.from(getBook(id)); }
+    public BookResponse findById(Long id) {
+        return BookResponse.from(getBook(id));
+    }
 
     public BookResponse create(BookRequest request) {
-        if (request.isbn() != null && !request.isbn().isBlank() && repository.existsByIsbn(request.isbn()))
+        String isbn = normalize(request.isbn());
+        if (isbn != null && repository.existsByIsbn(isbn)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "ISBN already registered");
-        Book book = new Book(request.title().trim(), request.author().trim(), normalize(request.isbn()));
+        }
+
+        Book book = new Book(request.title().trim(), request.author().trim(), isbn);
         return BookResponse.from(repository.save(book));
     }
 
     public BookResponse update(Long id, BookRequest request) {
         Book book = getBook(id);
         String isbn = normalize(request.isbn());
-        if (isbn != null && repository.existsByIsbnAndIdNot(isbn, id))
+
+        if (isbn != null && repository.existsByIsbnAndIdNot(isbn, id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "ISBN already registered");
-        book.update(request.title().trim(), request.author().trim(), isbn,
-                request.available() == null || request.available());
+        }
+
+        book.update(request.title().trim(), request.author().trim(), isbn, request.available());
         return BookResponse.from(book);
     }
 
-    public void delete(Long id) { repository.delete(getBook(id)); }
+    public void delete(Long id) {
+        repository.delete(getBook(id));
+    }
 
     private Book getBook(Long id) {
         return repository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found"));
     }
-    private String normalize(String value) { return value == null || value.isBlank() ? null : value.trim(); }
+
+    private String normalize(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
 }
